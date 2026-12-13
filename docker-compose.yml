@@ -1,0 +1,26 @@
+services:
+
+  backend:
+    build: ./backend
+    container_name: markdown-backend
+    ports:
+      - "8000:8000"
+
+    volumes:
+      - pdf_data:/app/pdfs
+
+    environment:
+      - PDF_DIR=/app/pdfs
+
+  frontend:
+    build: ./frontend
+    container_name: markdown-frontend
+
+    ports:
+      - "8080:80"
+
+    depends_on:
+      - backend
+
+volumes:
+  pdf_data:
