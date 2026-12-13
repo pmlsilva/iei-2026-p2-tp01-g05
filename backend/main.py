@@ -8,7 +8,7 @@ from fastapi import FastAPI, UploadFile, File, Form, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 
-app = FastAPI(title="Markdown to PDF API")
+app = FastAPI(title="Markdown 2 PDF API")
 
 # Configuração CORS
 app.add_middleware(
@@ -26,7 +26,7 @@ PDF_DIR.mkdir(parents=True, exist_ok=True)
 @app.get("/")
 def home():
     return {
-        "message": "Markdown to PDF API",
+        "message": "Markdown 2 PDF API",
         "status": "online"
     }
 
@@ -61,7 +61,7 @@ async def convert_markdown(
         if len(content) > 2 * 1024 * 1024:
             raise HTTPException(
                 status_code=413,
-                detail="O ficheiro não pode ultrapassar 2 MB."
+                detail="Ficheiro superior a 2 MB."
             )
 
         try:
