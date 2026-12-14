@@ -5,6 +5,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     texlive-xetex \
     texlive-fonts-recommended \
     texlive-plain-generic \
+    lmodern \
     fonts-liberation 
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
