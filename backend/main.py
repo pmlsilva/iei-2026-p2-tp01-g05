@@ -92,7 +92,9 @@ async def convert_markdown(
     document_id = str(uuid.uuid4())
 
     input_path = PDF_DIR / f"{document_id}.md"
-    output_path = PDF_DIR / f"{document_id}.pdf"
+    # output_path = PDF_DIR / f"{document_id}.pdf"
+    # Nome mais simples
+    output_path = PDF_DIR / f"documento-{document_id}.pdf"
 
     try:
         input_path.write_text(markdown_text, encoding="utf-8")
@@ -137,7 +139,7 @@ async def convert_markdown(
             )
 
         return FileResponse(
-            path=str(output_path),
+            output_path,
             media_type="application/pdf",
             filename=f"documento-{document_id}.pdf"
         )
