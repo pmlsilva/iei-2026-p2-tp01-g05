@@ -95,6 +95,7 @@ convertBtn.addEventListener("click", async function () {
         window.URL.revokeObjectURL(url);
 
         status.textContent = "PDF gerado com sucesso!";
+        await loadHistory();
 
     } catch (error) {
 
@@ -119,3 +120,93 @@ document.getElementById("clearBtn")
 
 // Inicializar pré-visualização
 updatePreview();
+
+// Carregar histórico de PDFs
+// Carregar histórico de PDFs
+async function loadHistory() {
+
+    const historyDiv = document.getElementById("history");
+
+    historyDiv.textContent = "A carregar histórico...";
+
+    try {
+
+        const response = await fetch("/api/history");
+
+        if (!response.ok) {
+            throw new Error("Não foi possível carregar o histórico.");
+        }
+
+        const data = await response.json();
+
+        historyDiv.replaceChildren();
+
+        if (data.files.length === 0) {
+
+            const message = document.createElement("p");
+            message.textContent = "Ainda não existem PDFs convertidos.";
+
+            historyDiv.appendChild(message);
+            return;
+        }
+
+        data.files.forEach(file => {
+
+            const item = document.createElement("div");
+            item.className = "history-item";
+
+            // Nome clicável para descarregar
+            const name = document.createElement("a");
+
+            name.textContent = "📄 " + file.filename;
+
+            name.href = "/api/download/" +
+                encodeURIComponent(file.filename);
+
+            name.download = file.filename;
+            name.className = "file-download";
+
+            // Data e tamanho
+            const date = document.createElement("small");
+
+            date.textContent =
+                "Data: " + file.date +
+                " | Tamanho: " + formatSize(file.size);
+
+            item.appendChild(name);
+            item.appendChild(date);
+
+            historyDiv.appendChild(item);
+
+        });
+
+    } catch (error) {
+
+        historyDiv.textContent = error.message;
+
+    }
+}
+
+
+// Converter tamanho para KB ou MB
+function formatSize(bytes) {
+
+    if (bytes < 1024) {
+        return bytes + " bytes";
+    }
+
+    if (bytes < 1024 * 1024) {
+        return (bytes / 1024).toFixed(2) + " KB";
+    }
+
+    return (bytes / (1024 * 1024)).toFixed(2) + " MB";
+}
+
+
+// Atualizar histórico manualmente
+document.getElementById("refreshHistory")
+    .addEventListener("click", loadHistory);
+
+
+// Carregar histórico quando abrir a aplicação
+loadHistory();

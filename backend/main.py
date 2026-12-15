@@ -7,6 +7,8 @@ from pathlib import Path
 from fastapi import FastAPI, UploadFile, File, Form, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
+from datetime import datetime
+
 
 app = FastAPI(title="Markdown 2 PDF API")
 
@@ -158,3 +160,63 @@ async def convert_markdown(
     finally:
         if input_path.exists():
             input_path.unlink()
+
+# Listar histórico de PDFs
+@app.get("/api/history")
+def get_history():
+
+    history = []
+
+    for pdf in PDF_DIR.glob("*.pdf"):
+
+        stat = pdf.stat()
+
+        history.append({
+            "filename": pdf.name,
+            "size": stat.st_size,
+            "date": datetime.fromtimestamp(
+                stat.st_mtime
+            ).strftime("%d/%m/%Y %H:%M:%S"),
+            "timestamp": stat.st_mtime
+        })
+
+    # Ordenar do mais recente para o mais antigo
+    history.sort(
+        key=lambda item: item["timestamp"],
+        reverse=True
+    )
+
+    # Remover timestamp da resposta
+    for item in history:
+        del item["timestamp"]
+
+    return {
+        "total": len(history),
+        "files": history
+    }
+
+
+# Descarregar PDF existente
+@app.get("/api/download/{filename}")
+def download_pdf(filename: str):
+
+    # Impedir acesso a outros ficheiros
+    if not filename.endswith(".pdf") or Path(filename).name != filename:
+        raise HTTPException(
+            status_code=400,
+            detail="Nome de ficheiro inválido."
+        )
+
+    pdf_path = PDF_DIR / filename
+
+    if not pdf_path.is_file():
+        raise HTTPException(
+            status_code=404,
+            detail="PDF não encontrado."
+        )
+
+    return FileResponse(
+        path=str(pdf_path),
+        media_type="application/pdf",
+        filename=filename
+    )
