@@ -3,16 +3,17 @@ import os
 import uuid
 import subprocess
 from pathlib import Path
+from datetime import datetime
 
 from fastapi import FastAPI, UploadFile, File, Form, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
-from datetime import datetime
 
 
 app = FastAPI(title="Markdown 2 PDF API")
 
-# Configuração CORS
+
+# Permite que o frontend comunique com a API.
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
@@ -21,6 +22,8 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+
+# Pasta onde ficam guardados os documentos PDF.
 PDF_DIR = Path(os.getenv("PDF_DIR", "/app/pdfs"))
 PDF_DIR.mkdir(parents=True, exist_ok=True)
 
@@ -44,15 +47,17 @@ async def convert_markdown(
     markdown: str = Form(None),
     output_format: str = Form("report")
 ):
+    # Verificar se o formato escolhido é suportado.
     if output_format not in ["report", "beamer"]:
         raise HTTPException(
             status_code=400,
             detail="Formato inválido. Escolha report ou beamer."
         )
 
-    # Receber o Markdown
+    # Obter o conteúdo enviado pelo utilizador.
     if file is not None:
-        if not file.filename.lower().endswith(".md"):
+
+        if not file.filename or not file.filename.lower().endswith(".md"):
             raise HTTPException(
                 status_code=400,
                 detail="O ficheiro deve ter extensão .md"
@@ -75,6 +80,7 @@ async def convert_markdown(
             )
 
     elif markdown and markdown.strip():
+
         markdown_text = markdown
 
         if len(markdown_text.encode("utf-8")) > 2 * 1024 * 1024:
@@ -82,24 +88,24 @@ async def convert_markdown(
                 status_code=413,
                 detail="O texto Markdown não pode ultrapassar 2 MB."
             )
+
     else:
         raise HTTPException(
             status_code=400,
             detail="Envie um ficheiro Markdown ou introduza texto."
         )
 
-    # Identificador único
+    # Criar um identificador para evitar conflitos entre documentos.
     document_id = str(uuid.uuid4())
 
     input_path = PDF_DIR / f"{document_id}.md"
-    # output_path = PDF_DIR / f"{document_id}.pdf"
-    # Nome mais simples
     output_path = PDF_DIR / f"documento-{document_id}.pdf"
 
     try:
+        # Guardar temporariamente o conteúdo Markdown.
         input_path.write_text(markdown_text, encoding="utf-8")
 
-        # Configuração do Pandoc
+        # Preparar o comando que vai executar a conversão com Pandoc.
         command = [
             "pandoc",
             str(input_path),
@@ -109,6 +115,7 @@ async def convert_markdown(
             "-V", "colorlinks=true"
         ]
 
+        # Definir as opções específicas do formato escolhido.
         if output_format == "beamer":
             command.extend([
                 "-t", "beamer",
@@ -119,6 +126,7 @@ async def convert_markdown(
                 "-V", "fontsize=11pt"
             ])
 
+        # Executar o Pandoc e aguardar pelo resultado.
         result = subprocess.run(
             command,
             capture_output=True,
@@ -132,12 +140,13 @@ async def convert_markdown(
                 detail="Erro na conversão: " + result.stderr[-2000:]
             )
 
-        if not output_path.exists():
+        if not output_path.is_file():
             raise HTTPException(
                 status_code=500,
                 detail="O PDF não foi criado."
             )
 
+        # Enviar o PDF convertido para o utilizador.
         return FileResponse(
             output_path,
             media_type="application/pdf",
@@ -160,17 +169,17 @@ async def convert_markdown(
         )
 
     finally:
+        # Apagar o Markdown temporário, mantendo o PDF guardado.
         if input_path.exists():
             input_path.unlink()
 
-# Listar histórico de PDFs
+
 @app.get("/api/history")
 def get_history():
-
+    # Procurar os PDFs existentes na pasta.
     history = []
 
     for pdf in PDF_DIR.glob("*.pdf"):
-
         stat = pdf.stat()
 
         history.append({
@@ -182,15 +191,15 @@ def get_history():
             "timestamp": stat.st_mtime
         })
 
-    # Ordenar do mais recente para o mais antigo
+    # Mostrar primeiro os documentos mais recentes.
     history.sort(
-        key=lambda item: item["timestamp"],
+        key=lambda document: document["timestamp"],
         reverse=True
     )
 
-    # Remover timestamp da resposta
-    for item in history:
-        del item["timestamp"]
+    # O timestamp serve apenas para ordenar os documentos.
+    for document in history:
+        document.pop("timestamp")
 
     return {
         "total": len(history),
@@ -198,11 +207,9 @@ def get_history():
     }
 
 
-# Descarregar PDF existente
 @app.get("/api/download/{filename}")
 def download_pdf(filename: str):
-
-    # Impedir acesso a outros ficheiros
+    # Verificar o nome antes de procurar o ficheiro.
     if not filename.endswith(".pdf") or Path(filename).name != filename:
         raise HTTPException(
             status_code=400,
@@ -217,6 +224,7 @@ def download_pdf(filename: str):
             detail="PDF não encontrado."
         )
 
+    # Devolver o PDF para descarregamento.
     return FileResponse(
         path=str(pdf_path),
         media_type="application/pdf",
