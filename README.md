@@ -109,7 +109,7 @@ git clone https://github.com/pmlsilva/iei-2026-p2-tp01-g05
 Entrar na pasta do projeto:
 
 ```bash
-cd markdown-2-pdf
+cd Projecto3
 ```
 
 ### 6.2. Construir os contentores
