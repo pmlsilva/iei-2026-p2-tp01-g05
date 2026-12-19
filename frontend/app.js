@@ -203,10 +203,5 @@ function formatSize(bytes) {
 }
 
 
-// Atualizar histórico manualmente
-document.getElementById("refreshHistory")
-    .addEventListener("click", loadHistory);
-
-
 // Carregar histórico quando abrir a aplicação
 loadHistory();
