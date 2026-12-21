@@ -277,6 +277,7 @@ markdown-2-pdf/
 ├── docker-compose.yml
 ├── Video-Demontração.mp4
 ├── apresentação_iei_2.odp
+├── LICENSE
 │
 └── README.md
 ```
