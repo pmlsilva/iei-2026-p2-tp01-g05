@@ -109,7 +109,7 @@ git clone https://github.com/pmlsilva/iei-2026-p2-tp01-g05
 Entrar na pasta do projeto:
 
 ```bash
-cd Projecto3
+cd iei-2026-p2-tp01-g05
 ```
 
 ### 6.2. Construir os contentores
