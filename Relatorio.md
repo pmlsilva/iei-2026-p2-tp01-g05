@@ -50,7 +50,6 @@ Foi desenvolvido utilizando:
 - JavaScript, para implementar a interatividade e comunicação com o backend.
 - Marked.js, para interpretar o conteúdo Markdown na pré-visualização.
 - DOMPurify, para sanitizar o HTML apresentado.
-- MathJax, caso configurado, para apresentar expressões matemáticas.
 
 O frontend é servido através de um servidor Nginx.
 
@@ -276,34 +275,19 @@ Os testes devem permitir confirmar a comunicação entre frontend e backend, a c
 
 ### 7.2. Registo dos resultados
 
-A tabela seguinte deve ser preenchida depois da execução dos testes.
-
 | Nº | Resultado obtido | Estado |
 |---|---|---|
-| 1 | [Preencher após testar] | [Pendente] |
-| 2 | [Preencher após testar] | [Pendente] |
-| 3 | [Preencher após testar] | [Pendente] |
-| 4 | [Preencher após testar] | [Pendente] |
-| 5 | [Preencher após testar] | [Pendente] |
-| 6 | [Preencher após testar] | [Pendente] |
-| 7 | [Preencher após testar] | [Pendente] |
-| 8 | [Preencher após testar] | [Pendente] |
-| 9 | [Preencher após testar] | [Pendente] |
-| 10 | [Preencher após testar] | [Pendente] |
+| 1 | [Acesso á aplicação] | [Ok] |
+| 2 | [Consulta á API health] | [Ok] |
+| 3 | [Introdução texto no Markdown] | [Ok] |
+| 4 | [Conversão no formato Report] | [Ok] |
+| 5 | [Conversão no formato Beamer] | [Ok] |
+| 6 | [Carregamento de um ficheiro .md] | [Ok] |
+| 7 | [Carregamento de ficheiro inválido] | [Ok] |
+| 8 | [Envio superior a 2 MB] | [Ok] |
+| 9 | [Consuktar histórico] | [Ok] |
+| 10 | [Download de um ficheiro convertido anteriormente] | [Ok] |
 
-### 7.3. Evidências dos testes
-
-Para documentar os resultados, devem ser incluídas capturas de ecrã que demonstrem:
-
-1. A aplicação em funcionamento.
-2. O editor e a pré-visualização Markdown.
-3. Uma conversão concluída no formato Report.
-4. Uma conversão concluída no formato Beamer.
-5. O histórico de documentos.
-6. O descarregamento de um PDF.
-7. A resposta da API ao pedido de verificação de estado.
-
-As imagens devem ser identificadas e acompanhadas de uma pequena legenda.
 
 ## 8. Conclusão
 
